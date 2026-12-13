@@ -23,6 +23,19 @@
       if (loadRequestData.media) {
         loadRequestData.media.contentType = 'application/x-mpegurl';
         loadRequestData.media.streamType = cast.framework.messages.StreamType.LIVE;
+        loadRequestData.media.duration = -1;
+        const now = Math.floor(Date.now() / 1000);
+        const show = new cast.framework.messages.TvShowMediaMetadata();
+        show.title = (loadRequestData.media.metadata && loadRequestData.media.metadata.title) || 'Home TV';
+        show.sectionStartAbsoluteTime = now - 360;
+        show.sectionDuration = 86400;
+        loadRequestData.media.metadata = show;
+        try {
+          const container = new cast.framework.messages.ContainerMetadata();
+          container.title = 'Home TV';
+          container.sections = [show];
+          playerManager.getQueueManager().setContainerMetadata(container);
+        } catch (e) {}
         loadRequestData.currentTime = 1000000;
       }
       return loadRequestData;
@@ -36,6 +49,22 @@
     manifest: { hls: { liveSegmentsDelay: 3 } }
   };
   options.playbackConfig = playbackConfig;
+  options.supportedCommands =
+    cast.framework.messages.Command.ALL_BASIC_MEDIA |
+    cast.framework.messages.Command.SEEK |
+    cast.framework.messages.Command.PAUSE |
+    cast.framework.messages.Command.QUEUE_NEXT |
+    cast.framework.messages.Command.QUEUE_PREV |
+    cast.framework.messages.Command.PLAYBACK_RATE;
+  options.enforceSupportedCommands = false;
+  try {
+    const controls = cast.framework.ui.Controls.getInstance();
+    controls.clearDefaultSlotAssignments();
+    controls.assignButton(cast.framework.ui.ControlsSlot.SLOT_PRIMARY_1,
+      cast.framework.ui.ControlsButton.SEEK_BACKWARD_15);
+    controls.assignButton(cast.framework.ui.ControlsSlot.SLOT_PRIMARY_2,
+      cast.framework.ui.ControlsButton.SEEK_FORWARD_15);
+  } catch (e) {}
   options.disableIdleTimeout = true;
   options.maxInactivity = 86400;
   context.start(options);
@@ -79,7 +108,7 @@
   window.addEventListener('keydown', (e) => {
     dbg.textContent = 'key: ' + e.key + ' code ' + e.keyCode;
   }, true);
-  ['SEEK','SKIP','QUEUE_NEXT','QUEUE_PREV','PLAY','PAUSE','STOP'].forEach((name) => {
+  ['SEEK','SKIP','QUEUE_NEXT','QUEUE_PREV','QUEUE_UPDATE','PLAY','PAUSE','STOP'].forEach((name) => {
     const type = cast.framework.messages.MessageType[name];
     if (!type) return;
     playerManager.setMessageInterceptor(type, (req) => {
@@ -90,6 +119,10 @@
       } else if (name === 'QUEUE_NEXT' || name === 'SKIP') {
         playerManager.seek(playerManager.getCurrentTimeSec() + 15);
         dbg.style.display='block'; dbg.textContent='+15s'; setTimeout(()=>dbg.style.display='none',2500);
+        return null;
+      } else if (name === 'QUEUE_UPDATE' && (req.jump === 1 || req.jump === -1)) {
+        playerManager.seek(Math.max(0, playerManager.getCurrentTimeSec() + req.jump * 15));
+        dbg.style.display='block'; dbg.textContent = req.jump > 0 ? '+15s' : '-15s'; setTimeout(()=>dbg.style.display='none',2500);
         return null;
       } else if (name === 'QUEUE_PREV') {
         playerManager.seek(Math.max(0, playerManager.getCurrentTimeSec() - 15));
