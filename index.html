@@ -67,7 +67,7 @@
     document.getElementById('barFill').style.width = pct + '%';
     const behind = end - cur;
     document.getElementById('barLabel').textContent =
-      behind < 8 ? '● LIVE TV' : fmt(behind) + ' behind live TV';
+      (behind < 8 ? '● LIVE TV' : fmt(behind) + ' behind live TV') + ' [cur ' + Math.round(cur) + ' start ' + Math.round(start) + ' end ' + Math.round(end) + ']';
   }, 500);
   playerManager.addEventListener(cast.framework.events.EventType.PAUSE, showBar);
   playerManager.addEventListener(cast.framework.events.EventType.PLAYING, showBar);
