@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Home TV Receiver</title>
+<script src="//www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+<style>
+  body { margin: 0; background: #000; }
+  cast-media-player {
+    --theme-hue: 210;
+    --progress-color: #4da3ff;
+    --splash-image: none;
+    --background-color: #000;
+  }
+</style>
+</head>
+<body>
+<cast-media-player></cast-media-player>
+<script>
+  const context = cast.framework.CastReceiverContext.getInstance();
+  const playerManager = context.getPlayerManager();
+
+  // Live DVR: keep the seekable window the HLS EVENT playlist provides
+  // (30 minutes) and let the TV remote's FF/REW seek inside it.
+  playerManager.setMessageInterceptor(
+    cast.framework.messages.MessageType.LOAD,
+    (loadRequestData) => {
+      if (loadRequestData.media) {
+        loadRequestData.media.streamType = cast.framework.messages.StreamType.LIVE;
+        loadRequestData.media.contentType = 'application/vnd.apple.mpegurl';
+      }
+      return loadRequestData;
+    });
+
+  const options = new cast.framework.CastReceiverOptions();
+  options.disableIdleTimeout = true;
+  options.maxInactivity = 86400;
+  context.start(options);
+</script>
+</body>
+</html>
