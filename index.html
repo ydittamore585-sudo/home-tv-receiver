@@ -38,8 +38,13 @@
   context.start(options);
 
   // TV remote D-pad: right = +15s, left = -15s, center = play/pause.
+  const dbg = document.createElement('div');
+  dbg.style.cssText = 'position:fixed;top:24px;left:24px;z-index:99;color:#0f0;background:rgba(0,0,0,.7);font:28px monospace;padding:8px 14px;border-radius:8px';
+  dbg.textContent = 'receiver ready';
+  document.body.appendChild(dbg);
   document.addEventListener('keydown', (e) => {
     const t = playerManager.getCurrentTimeSec();
+    dbg.textContent = 'key ' + e.key + ' at ' + Math.round(t) + 's';
     if (e.key === 'ArrowRight' || e.key === 'MediaFastForward') {
       playerManager.seek(t + 15);
     } else if (e.key === 'ArrowLeft' || e.key === 'MediaRewind') {
