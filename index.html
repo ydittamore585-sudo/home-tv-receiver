@@ -20,7 +20,9 @@
     cast.framework.messages.Command.SEEK |
     cast.framework.messages.Command.PAUSE |
     cast.framework.messages.Command.STREAM_VOLUME |
-    cast.framework.messages.Command.STREAM_MUTE);
+    cast.framework.messages.Command.STREAM_MUTE |
+    cast.framework.messages.Command.SKIP_FORWARD |
+    cast.framework.messages.Command.SKIP_BACKWARD);
 
   playerManager.setMessageInterceptor(
     cast.framework.messages.MessageType.LOAD,
