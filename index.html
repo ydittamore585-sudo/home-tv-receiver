@@ -50,7 +50,13 @@
     const type = cast.framework.messages.MessageType[name];
     if (!type) return;
     playerManager.setMessageInterceptor(type, (req) => {
-      dbg.textContent = 'msg: ' + name + ' ' + JSON.stringify(req).slice(0, 80);
+      if (name === 'SEEK' && typeof req.currentTime === 'number') {
+        const cur = playerManager.getCurrentTimeSec();
+        req.currentTime = req.currentTime > cur ? cur + 15 : Math.max(0, cur - 15);
+        dbg.textContent = 'seek to ' + Math.round(req.currentTime) + 's';
+      } else {
+        dbg.textContent = 'msg: ' + name;
+      }
       return req;
     });
   });
