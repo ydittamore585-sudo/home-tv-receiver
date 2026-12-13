@@ -15,14 +15,7 @@
   const context = cast.framework.CastReceiverContext.getInstance();
   const playerManager = context.getPlayerManager();
 
-  playerManager.setSupportedMediaCommands(
-    cast.framework.messages.Command.ALL_BASIC_MEDIA |
-    cast.framework.messages.Command.SEEK |
-    cast.framework.messages.Command.PAUSE |
-    cast.framework.messages.Command.STREAM_VOLUME |
-    cast.framework.messages.Command.STREAM_MUTE |
-    cast.framework.messages.Command.SKIP_FORWARD |
-    cast.framework.messages.Command.SKIP_BACKWARD);
+  playerManager.setSupportedMediaCommands(0x7fffffff);
 
   playerManager.setMessageInterceptor(
     cast.framework.messages.MessageType.LOAD,
