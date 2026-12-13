@@ -135,7 +135,7 @@
         return null;
       } else if (name === 'PAUSE' || name === 'PLAY') {
         const nowMs = Date.now();
-        window.__presses = (window.__presses || []).filter((t) => nowMs - t < 1200);
+        window.__presses = (window.__presses || []).filter((t) => nowMs - t < 2500);
         window.__presses.push(nowMs);
         if (window.__presses.length >= 2) {
           window.__presses = [];
