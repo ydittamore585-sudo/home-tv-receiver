@@ -23,7 +23,7 @@
       if (loadRequestData.media) {
         loadRequestData.media.contentType = 'application/x-mpegurl';
         loadRequestData.media.streamType = cast.framework.messages.StreamType.LIVE;
-        loadRequestData.media.liveSeekableRange = { start: 0, end: 360, isMovingWindow: true, isLiveDone: false };
+        loadRequestData.currentTime = 1000000;
       }
       return loadRequestData;
     });
