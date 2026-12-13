@@ -46,6 +46,14 @@
   window.addEventListener('keydown', (e) => {
     dbg.textContent = 'key: ' + e.key + ' code ' + e.keyCode;
   }, true);
+  ['SEEK','SKIP','QUEUE_NEXT','QUEUE_PREV','PLAY','PAUSE','STOP'].forEach((name) => {
+    const type = cast.framework.messages.MessageType[name];
+    if (!type) return;
+    playerManager.setMessageInterceptor(type, (req) => {
+      dbg.textContent = 'msg: ' + name + ' ' + JSON.stringify(req).slice(0, 80);
+      return req;
+    });
+  });
 </script>
 </body>
 </html>
