@@ -30,7 +30,7 @@
 
   const options = new cast.framework.CastReceiverOptions();
   const playbackConfig = new cast.framework.PlaybackConfig();
-  playbackConfig.autoResumeDuration = 5;
+  playbackConfig.autoResumeDuration = 0;
   playbackConfig.shakaConfig = {
     streaming: { bufferBehind: 360, rebufferingGoal: 2, bufferingGoal: 30 },
     manifest: { hls: { liveSegmentsDelay: 3 } }
