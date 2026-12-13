@@ -44,6 +44,13 @@
   options.disableIdleTimeout = true;
   options.maxInactivity = 86400;
   context.start(options);
+  const dbg = document.createElement('div');
+  dbg.style.cssText = 'position:fixed;top:24px;left:24px;z-index:99;color:#0f0;background:rgba(0,0,0,.7);font:28px monospace;padding:8px 14px;border-radius:8px';
+  dbg.textContent = 'keys: waiting';
+  document.body.appendChild(dbg);
+  window.addEventListener('keydown', (e) => {
+    dbg.textContent = 'key: ' + e.key + ' code ' + e.keyCode;
+  }, true);
 </script>
 </body>
 </html>
