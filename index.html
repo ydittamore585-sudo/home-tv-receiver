@@ -103,11 +103,18 @@
     document.getElementById('barLabel').textContent =
       (behind < 8 ? '● LIVE TV' : fmt(behind) + ' behind live TV');
   }, 500);
-  let lastPauseMs = 0;
+  let lastPauseMs = 0; let pauseCount = 0; let pauseWindowStart = 0;
   playerManager.addEventListener(cast.framework.events.EventType.PAUSE, () => {
     showBar();
     const nowMs = Date.now();
-    if (nowMs - lastPauseMs < 2500) {
+    if (nowMs - pauseWindowStart > 4000) { pauseWindowStart = nowMs; pauseCount = 0; }
+    pauseCount++;
+    if (pauseCount >= 3) {
+      pauseCount = 0; lastPauseMs = 0;
+      playerManager.seek(Math.max(0, playerManager.getCurrentTimeSec() - 45));
+      playerManager.play();
+      dbg.style.display='block'; dbg.textContent='-15s'; setTimeout(()=>dbg.style.display='none',2500);
+    } else if (nowMs - lastPauseMs < 2500) {
       lastPauseMs = 0;
       playerManager.seek(playerManager.getCurrentTimeSec() + 15);
       playerManager.play();
