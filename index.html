@@ -4,32 +4,55 @@
 <meta charset="utf-8">
 <title>Home TV Receiver</title>
 <script src="//www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <style>
-  body { margin: 0; background: #000; }
-  cast-media-player {
-    --theme-hue: 210;
-    --progress-color: #4da3ff;
-    --splash-image: none;
-    --background-color: #000;
+  body { margin: 0; background: #000; overflow: hidden; }
+  video { width: 100vw; height: 100vh; object-fit: contain; background: #000; }
+  #osd {
+    position: fixed; left: 50%; bottom: 48px; transform: translateX(-50%);
+    color: #fff; background: rgba(0,0,0,.72); font: 30px sans-serif;
+    padding: 10px 22px; border-radius: 10px; display: none; z-index: 9;
   }
 </style>
 </head>
 <body>
-<cast-media-player></cast-media-player>
+<video id="v" autoplay playsinline></video>
+<div id="osd"></div>
 <script>
+  const video = document.getElementById('v');
+  const osd = document.getElementById('osd');
+  let osdTimer = null;
+  function showOsd(msg) {
+    osd.textContent = msg;
+    osd.style.display = 'block';
+    clearTimeout(osdTimer);
+    osdTimer = setTimeout(() => { osd.style.display = 'none'; }, 2500);
+  }
+
   const context = cast.framework.CastReceiverContext.getInstance();
   const playerManager = context.getPlayerManager();
+  let hls = null;
 
-  // Live DVR: keep the seekable window the HLS EVENT playlist provides
-  // (30 minutes) and let the TV remote's FF/REW seek inside it.
+  // We play the stream ourselves with hls.js so pause/seek behave like a DVR
+  // instead of snapping back to the live edge.
   playerManager.setMessageInterceptor(
     cast.framework.messages.MessageType.LOAD,
     (loadRequestData) => {
-      if (loadRequestData.media) {
-        loadRequestData.media.streamType = cast.framework.messages.StreamType.LIVE;
-        loadRequestData.media.contentType = 'application/vnd.apple.mpegurl';
+      const url = loadRequestData.media && loadRequestData.media.contentId;
+      if (url) {
+        if (hls) { hls.destroy(); hls = null; }
+        if (window.Hls && Hls.isSupported()) {
+          hls = new Hls({ liveSyncDurationCount: 3, maxBufferLength: 30, backBufferLength: 360 });
+          hls.loadSource(url);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+        } else {
+          video.src = url;
+          video.play().catch(() => {});
+        }
+        showOsd((loadRequestData.media.metadata && loadRequestData.media.metadata.title) || 'Home TV');
       }
-      return loadRequestData;
+      return null; // handled ourselves; CAF player stays idle
     });
 
   const options = new cast.framework.CastReceiverOptions();
@@ -38,23 +61,16 @@
   context.start(options);
 
   // TV remote D-pad: right = +15s, left = -15s, center = play/pause.
-  const dbg = document.createElement('div');
-  dbg.style.cssText = 'position:fixed;top:24px;left:24px;z-index:99;color:#0f0;background:rgba(0,0,0,.7);font:28px monospace;padding:8px 14px;border-radius:8px';
-  dbg.textContent = 'receiver ready';
-  document.body.appendChild(dbg);
   document.addEventListener('keydown', (e) => {
-    const t = playerManager.getCurrentTimeSec();
-    dbg.textContent = 'key ' + e.key + ' at ' + Math.round(t) + 's';
     if (e.key === 'ArrowRight' || e.key === 'MediaFastForward') {
-      playerManager.seek(t + 15);
+      video.currentTime = video.currentTime + 15;
+      showOsd('+15s');
     } else if (e.key === 'ArrowLeft' || e.key === 'MediaRewind') {
-      playerManager.seek(Math.max(0, t - 15));
+      video.currentTime = Math.max(0, video.currentTime - 15);
+      showOsd('-15s');
     } else if (e.key === 'Enter' || e.key === ' ' || e.key === 'MediaPlayPause') {
-      if (playerManager.getPlayerState() === cast.framework.messages.PlayerState.PLAYING) {
-        playerManager.pause();
-      } else {
-        playerManager.play();
-      }
+      if (video.paused) { video.play().catch(() => {}); showOsd('Play'); }
+      else { video.pause(); showOsd('Pause'); }
     }
   });
 </script>
