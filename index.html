@@ -36,6 +36,22 @@
   options.disableIdleTimeout = true;
   options.maxInactivity = 86400;
   context.start(options);
+
+  // TV remote D-pad: right = +30s, left = -30s, center = play/pause.
+  document.addEventListener('keydown', (e) => {
+    const t = playerManager.getCurrentTimeSec();
+    if (e.key === 'ArrowRight' || e.key === 'MediaFastForward') {
+      playerManager.seek(t + 30);
+    } else if (e.key === 'ArrowLeft' || e.key === 'MediaRewind') {
+      playerManager.seek(Math.max(0, t - 30));
+    } else if (e.key === 'Enter' || e.key === ' ' || e.key === 'MediaPlayPause') {
+      if (playerManager.getPlayerState() === cast.framework.messages.PlayerState.PLAYING) {
+        playerManager.pause();
+      } else {
+        playerManager.play();
+      }
+    }
+  });
 </script>
 </body>
 </html>
