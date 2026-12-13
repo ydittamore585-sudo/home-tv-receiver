@@ -68,6 +68,10 @@
   options.disableIdleTimeout = true;
   options.maxInactivity = 86400;
   context.start(options);
+  document.body.tabIndex = 0;
+  document.body.focus();
+  const cmp = document.querySelector('cast-media-player');
+  if (cmp) { cmp.tabIndex = 0; cmp.focus(); }
 
   // DVR progress bar: position inside the 6-minute window, live edge at right.
   const barWrap = document.createElement('div');
