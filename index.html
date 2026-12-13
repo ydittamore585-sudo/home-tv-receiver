@@ -22,8 +22,8 @@
     (loadRequestData) => {
       if (loadRequestData.media) {
         loadRequestData.media.contentType = 'application/x-mpegurl';
-        loadRequestData.media.streamType = cast.framework.messages.StreamType.LIVE;
-        loadRequestData.media.duration = -1;
+        loadRequestData.media.streamType = cast.framework.messages.StreamType.BUFFERED;
+        loadRequestData.media.duration = 86400;
         const now = Math.floor(Date.now() / 1000);
         const show = new cast.framework.messages.TvShowMediaMetadata();
         show.title = (loadRequestData.media.metadata && loadRequestData.media.metadata.title) || 'Home TV';
