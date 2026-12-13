@@ -65,6 +65,7 @@
     controls.assignButton(cast.framework.ui.ControlsSlot.SLOT_PRIMARY_2,
       cast.framework.ui.ControlsButton.SEEK_FORWARD_15);
   } catch (e) {}
+  options.customNamespaces = { 'urn:x-cast:com.hometv.log': cast.framework.system.MessageType.JSON };
   options.disableIdleTimeout = true;
   options.maxInactivity = 86400;
   context.start(options);
@@ -115,7 +116,7 @@
   ['SEEK','SKIP','QUEUE_NEXT','QUEUE_PREV','QUEUE_UPDATE','PLAY','PAUSE','STOP'].forEach((name) => {
     const type = cast.framework.messages.MessageType[name];
     if (!type) return;
-    playerManager.setMessageInterceptor(type, (req) => { try { fetch('http://192.168.1.167:8090/api/rlog?m=' + name + '&j=' + (req.jump||'') + '&t=' + (req.currentTime||'')); } catch(e) {}
+    playerManager.setMessageInterceptor(type, (req) => { try { context.sendCustomMessage('urn:x-cast:com.hometv.log', undefined, { m: name, jump: req.jump || 0, t: req.currentTime || 0 }); } catch(e) {}
       if (name === 'SEEK' && typeof req.currentTime === 'number') {
         const cur = playerManager.getCurrentTimeSec();
         req.currentTime = req.currentTime > cur ? cur + 15 : Math.max(0, cur - 15);
