@@ -133,7 +133,17 @@
         playerManager.seek(Math.max(0, playerManager.getCurrentTimeSec() - 15));
         dbg.style.display='block'; dbg.textContent='-15s'; setTimeout(()=>dbg.style.display='none',2500);
         return null;
-      } else {
+      } else if (name === 'PAUSE' || name === 'PLAY') {
+        const nowMs = Date.now();
+        window.__presses = (window.__presses || []).filter((t) => nowMs - t < 1200);
+        window.__presses.push(nowMs);
+        if (window.__presses.length >= 2) {
+          window.__presses = [];
+          playerManager.seek(playerManager.getCurrentTimeSec() + 15);
+          dbg.style.display='block'; dbg.textContent='+15s'; setTimeout(()=>dbg.style.display='none',2500);
+          showBar();
+          return null;
+        }
         if (name==='PAUSE') { dbg.style.display='block'; dbg.textContent='Paused'; } if (name==='PLAY') { dbg.style.display='block'; dbg.textContent='Play'; setTimeout(()=>dbg.style.display='none',2000); }
       }
       return req;
