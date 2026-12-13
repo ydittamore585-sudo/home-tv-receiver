@@ -28,6 +28,7 @@
       if (loadRequestData.media) {
         loadRequestData.media.contentType = 'application/x-mpegurl';
         loadRequestData.media.streamType = cast.framework.messages.StreamType.BUFFERED;
+        loadRequestData.media.duration = 360;
       }
       return loadRequestData;
     });
