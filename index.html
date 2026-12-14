@@ -14,6 +14,10 @@
 <script>
   const context = cast.framework.CastReceiverContext.getInstance();
   const playerManager = context.getPlayerManager();
+  // 4-segment (8s) start-behind-live positioning state, reset on every LOAD.
+  let positionLoadAt = 0;
+  let positionDone = true;
+  let positionUserTouched = false;
 
   playerManager.setSupportedMediaCommands(0x7fffffff);
 
@@ -38,6 +42,12 @@
         } catch (e) {}
         // Start 4 segments (8s) behind live edge via liveSegmentsDelay below;
         // no currentTime hack, which forced the live edge and starved.
+        // liveSegmentsDelay alone landed at the start of the 6-min window
+        // (5:45 behind, seen 2026-12-13), so the retry loop below verifies
+        // the actual position after load and seeks to end-8 if needed.
+        positionLoadAt = Date.now();
+        positionDone = false;
+        positionUserTouched = false;
       }
       return loadRequestData;
     });
@@ -106,6 +116,7 @@
   }, 500);
   let lastPauseMs = 0; let pauseCount = 0; let pauseWindowStart = 0;
   playerManager.addEventListener(cast.framework.events.EventType.PAUSE, () => {
+    positionUserTouched = true;
     showBar();
     const nowMs = Date.now();
     if (nowMs - pauseWindowStart > 4000) { pauseWindowStart = nowMs; pauseCount = 0; }
@@ -122,17 +133,24 @@
       dbg.style.display='block'; dbg.textContent='+15s'; setTimeout(()=>dbg.style.display='none',2500);
     } else lastPauseMs = nowMs;
   });
-  let positioned = false;
-  playerManager.addEventListener(cast.framework.events.EventType.PLAYING, () => {
-    showBar();
-    if (!positioned) {
-      positioned = true;
-      try {
-        const range = playerManager.getLiveSeekableRange && playerManager.getLiveSeekableRange();
-        if (range && range.end) playerManager.seek(Math.max(range.start || 0, range.end - 8));
-      } catch (e) {}
-    }
-  });
+  playerManager.addEventListener(cast.framework.events.EventType.PLAYING, showBar);
+  // Verify start position for up to 60s after LOAD. The old one-shot seek on
+  // first PLAYING marked itself done even when the live range was not ready
+  // yet, leaving playback at the start of the window. Retry until the player
+  // is verifiably 4-20s behind live, the user pauses/seeks, or time runs out.
+  setInterval(() => {
+    if (positionDone || positionUserTouched) return;
+    if (Date.now() - positionLoadAt > 60000) { positionDone = true; return; }
+    try {
+      const range = playerManager.getLiveSeekableRange && playerManager.getLiveSeekableRange();
+      if (!range || !range.end) return;
+      const cur = playerManager.getCurrentTimeSec();
+      if (!cur && cur !== 0) return;
+      const behind = range.end - cur;
+      if (behind >= 4 && behind <= 20) { positionDone = true; return; }
+      playerManager.seek(Math.max(range.start || 0, range.end - 8));
+    } catch (e) {}
+  }, 1000);
   playerManager.addEventListener(cast.framework.events.EventType.SEEKED, showBar);
   const dbg = document.createElement('div');
   dbg.style.cssText = 'position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:99;color:#fff;background:rgba(0,0,0,.8);font:44px sans-serif;padding:12px 28px;border-radius:12px;text-align:center';
