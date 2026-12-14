@@ -36,7 +36,8 @@
           container.sections = [show];
           playerManager.getQueueManager().setContainerMetadata(container);
         } catch (e) {}
-        loadRequestData.currentTime = 1000000;
+        // Start 4 segments (8s) behind live edge via liveSegmentsDelay below;
+        // no currentTime hack, which forced the live edge and starved.
       }
       return loadRequestData;
     });
@@ -46,7 +47,7 @@
   playbackConfig.autoResumeDuration = 0;
   playbackConfig.shakaConfig = {
     streaming: { bufferBehind: 360, rebufferingGoal: 2, bufferingGoal: 30 },
-    manifest: { hls: { liveSegmentsDelay: 3 } }
+    manifest: { hls: { liveSegmentsDelay: 4 } }
   };
   options.playbackConfig = playbackConfig;
   options.supportedCommands =
