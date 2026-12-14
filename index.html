@@ -122,7 +122,17 @@
       dbg.style.display='block'; dbg.textContent='+15s'; setTimeout(()=>dbg.style.display='none',2500);
     } else lastPauseMs = nowMs;
   });
-  playerManager.addEventListener(cast.framework.events.EventType.PLAYING, showBar);
+  let positioned = false;
+  playerManager.addEventListener(cast.framework.events.EventType.PLAYING, () => {
+    showBar();
+    if (!positioned) {
+      positioned = true;
+      try {
+        const range = playerManager.getLiveSeekableRange && playerManager.getLiveSeekableRange();
+        if (range && range.end) playerManager.seek(Math.max(range.start || 0, range.end - 8));
+      } catch (e) {}
+    }
+  });
   playerManager.addEventListener(cast.framework.events.EventType.SEEKED, showBar);
   const dbg = document.createElement('div');
   dbg.style.cssText = 'position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:99;color:#fff;background:rgba(0,0,0,.8);font:44px sans-serif;padding:12px 28px;border-radius:12px;text-align:center';
