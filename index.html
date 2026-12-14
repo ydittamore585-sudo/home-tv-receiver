@@ -57,7 +57,7 @@
   playbackConfig.autoResumeDuration = 0;
   playbackConfig.shakaConfig = {
     streaming: { bufferBehind: 360, rebufferingGoal: 2, bufferingGoal: 30 },
-    manifest: { hls: { liveSegmentsDelay: 4 } }
+    manifest: { hls: { liveSegmentsDelay: 5 } }
   };
   options.playbackConfig = playbackConfig;
   options.supportedCommands =
@@ -147,8 +147,8 @@
       const cur = playerManager.getCurrentTimeSec();
       if (!cur && cur !== 0) return;
       const behind = range.end - cur;
-      if (behind >= 4 && behind <= 20) { positionDone = true; return; }
-      playerManager.seek(Math.max(range.start || 0, range.end - 8));
+      if (behind >= 6 && behind <= 20) { positionDone = true; return; }
+      playerManager.seek(Math.max(range.start || 0, range.end - 10));
     } catch (e) {}
   }, 1000);
   playerManager.addEventListener(cast.framework.events.EventType.SEEKED, showBar);
